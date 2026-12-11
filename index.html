@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تراز انرژی - پیش‌نمایش مفهومی بازار سهمیه</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+  <style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: #f1f5f9;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-6 text-slate-800">
+
+  <!-- Android Phone Frame -->
+  <div class="w-full max-w-[410px] h-[820px] bg-slate-50 rounded-[36px] shadow-2xl border-[6px] border-slate-900 overflow-hidden flex flex-col relative">
+    
+    <!-- Top Status Bar -->
+    <div class="bg-white px-6 pt-3 pb-2 flex items-center justify-between text-xs text-slate-400 border-b border-slate-100">
+      <span>۱۰:۲۴</span>
+      <span class="font-bold text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full text-[10px]">پروتوتایپ مفهومی • داده‌های فرضی</span>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>5G</span>
+      </div>
+    </div>
+
+    <!-- App Header -->
+    <header class="bg-white px-5 py-3.5 flex items-center justify-between border-b border-slate-100">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg font-extrabold text-slate-900">تراز انرژی</h1>
+          <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">Concept</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-0.5">طرح پیشنهادی مدیریت و بازار سهمیه سرانه</p>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-2xl text-left">
+        <span class="block text-[10px] text-emerald-700">کیف پول (شبیه‌سازی)</span>
+        <span id="wallet-balance" class="text-sm font-extrabold text-emerald-800">۱,۴۵۰,۰۰۰ <small class="font-normal text-[10px]">تومان</small></span>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+
+      <!-- TAB 1: MY QUOTA (سهمیه من) -->
+      <section id="tab-quota" class="space-y-3">
+        <!-- Concept Disclaimer Strip -->
+        <div onclick="switchTab('about')" class="bg-amber-50/80 border border-amber-200/80 px-3.5 py-2.5 rounded-2xl flex items-center justify-between cursor-pointer hover:bg-amber-50 transition">
+          <p class="text-[11px] text-amber-900 leading-relaxed">
+            <strong>این یک ایده و پیش‌نمایش UI/UX است؛</strong> برای اجرا به داده‌های کلان کشوری نیاز دارد.
+          </p>
+          <span class="text-[11px] font-bold text-amber-700 shrink-0 mr-2">بیشتر ←</span>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-xs text-slate-500">ارزش کل سهمیه قابل فروش شما</span>
+            <div id="total-surplus-value" class="text-xl font-black text-slate-900 mt-1">۲,۶۳۲,۵۰۰ <span class="text-xs font-medium text-slate-500">تومان</span></div>
+          </div>
+          <button onclick="switchTab('market', 'fuel')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+            ورود به بازار
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between px-1 pt-1">
+          <h2 class="text-sm font-bold text-slate-700">سهمیه‌های ماهانه من</h2>
+          <span class="text-[11px] text-slate-400">برای جزئیات، کارت را لمس کنید</span>
+        </div>
+
+        <div id="quota-cards" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 2: EXCHANGE MARKET (بازار تبادل سبک بورس) -->
+      <section id="tab-market" class="hidden space-y-3.5">
+        
+        <!-- Energy Selector Pills -->
+        <div id="market-pills" class="grid grid-cols-4 gap-1.5 bg-slate-200/70 p-1 rounded-2xl"></div>
+
+        <!-- Ticker Summary & Mini Chart -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="market-title" class="text-base font-extrabold text-slate-900">سهمیه بنزین</h2>
+                <span id="market-unit-badge" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-lg">هر لیتر</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="market-last-price" class="text-2xl font-black text-slate-900">۴۲,۵۰۰</span>
+                <span class="text-xs text-slate-500">تومان</span>
+                <span id="market-change" class="text-xs font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-600">+۴.۲٪</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">
+                نرخ آزاد/جهانی مرجع: <strong id="market-ref-price" class="text-slate-600">۱۰۰,۰۰۰ تومان</strong>
+              </p>
+            </div>
+            <!-- Simple Sparkline SVG -->
+            <div class="w-28 h-14 bg-slate-50 rounded-xl p-1.5 border border-slate-100 flex items-center justify-center">
+              <svg id="sparkline-svg" viewBox="0 0 100 40" class="w-full h-full overflow-visible">
+                <polyline id="sparkline-line" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="0,32 20,28 40,30 60,18 80,21 100,8" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100 text-center text-xs">
+            <div>
+              <span class="text-slate-400 block text-[10px]">کمترین امروز</span>
+              <span id="market-low" class="font-bold text-slate-700">۳۹,۰۰۰</span>
+            </div>
+            <div class="border-x border-slate-100">
+              <span class="text-slate-400 block text-[10px]">بیشترین امروز</span>
+              <span id="market-high" class="font-bold text-slate-700">۴۴,۰۰۰</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px]">قابل معامله شما</span>
+              <span id="market-user-avail" class="font-bold text-emerald-600">۴۵ لیتر</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Book (تابلوی سفارش‌های خرید و فروش) -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold text-slate-700">تابلوی سفارش‌های لحظه‌ای</h3>
+            <span class="text-[10px] text-slate-400">لمس قیمت = انتخاب خودکار</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <!-- Buy Orders (صف خرید) -->
+            <div>
+              <div class="flex justify-between text-[10px] text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg font-bold mb-1.5">
+                <span>حجم خرید</span>
+                <span>قیمت (تومان)</span>
+              </div>
+              <div id="buy-orders-list" class="space-y-1"></div>
+            </div>
+
+            <!-- Sell Orders (صف فروش) -->
+            <div>
+              <div class="flex justify-between text-[10px] text-rose-700 bg-rose-50 px-2 py-1 rounded-lg font-bold mb-1.5">
+                <span>قیمت (تومان)</span>
+                <span>حجم فروش</span>
+              </div>
+              <div id="sell-orders-list" class="space-y-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Place Order Box (ثبت سفارش خرید یا فروش) -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button id="btn-side-sell" onclick="setOrderSide('sell')" class="py-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition">
+              فروش سهمیه
+            </button>
+            <button id="btn-side-buy" onclick="setOrderSide('buy')" class="py-2 rounded-lg text-xs font-bold text-slate-600 transition">
+              خرید سهمیه
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-500 mb-1">قیمت پیشنهادی (تومان)</label>
+              <input id="input-price" type="number" min="1" step="500" oninput="updateOrderTotal()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-400" />
+            </div>
+            <div>
+              <label id="label-amount" class="block text-[11px] text-slate-500 mb-1">مقدار (لیتر)</label>
+              <input id="input-amount" type="number" min="1" step="1" oninput="updateOrderTotal()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-400" />
+            </div>
+          </div>
+
+          <!-- Quick Fill Buttons -->
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[10px] text-slate-400">انتخاب سریع مقدار:</span>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setQuickAmount(0.25)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 transition">۲۵٪</button>
+              <button type="button" onclick="setQuickAmount(0.5)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 transition">۵۰٪</button>
+              <button type="button" onclick="setQuickAmount(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 transition">۱۰۰٪</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl text-xs">
+            <span class="text-slate-500">مبلغ کل سفارش:</span>
+            <span id="order-total-text" class="font-extrabold text-slate-900">۴۲۵,۰۰۰ تومان</span>
+          </div>
+
+          <button id="submit-order-btn" onclick="submitOrder()" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition">
+            ثبت سفارش فروش در تابلو
+          </button>
+        </div>
+
+        <!-- My Open Orders -->
+        <div id="my-orders-wrapper" class="hidden bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+          <h3 class="text-xs font-bold text-slate-700">سفارش‌های باز من (قابل لغو)</h3>
+          <div id="my-orders-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Recent Executed Trades -->
+        <div id="my-trades-wrapper" class="hidden bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
+          <h3 class="text-xs font-bold text-slate-700">معاملات انجام‌شده</h3>
+          <div id="my-trades-list" class="space-y-1.5"></div>
+        </div>
+
+      </section>
+
+      <!-- TAB 3: ABOUT / CONCEPT (منطق طرح و پیش‌نیازها) -->
+      <section id="tab-about" class="hidden space-y-3.5">
+        <div class="bg-slate-900 text-white p-4 rounded-2xl space-y-2">
+          <span class="inline-block text-[10px] font-bold bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">درباره این پروتوتایپ</span>
+          <h2 class="text-base font-extrabold">چرا ایده «تراز انرژی»؟</h2>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            این صفحه یک <strong>محصول نهایی نیست</strong>؛ بلکه پیش‌نمایش رابط کاربری (UI/UX) برای ایده‌ای است که با هدف کاهش قاچاق سوخت و توزیع عادلانه‌تر یارانه انرژی طراحی شده است.
+          </p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-900">منطق اقتصادی ایده</h3>
+          <ul class="text-xs text-slate-600 space-y-2 leading-relaxed list-disc pr-4">
+            <li><strong>حذف انگیزه قاچاق:</strong> قیمت سوخت در جایگاه با نرخ مرجع/جهانی یکسان می‌شود.</li>
+            <li><strong>عدالت سرانه:</strong> به جای یارانه فقط به دارندگان خودرو، به هر شهروند سهمیه ماهانه تعلق می‌گیرد.</li>
+            <li><strong>بازار شفاف:</strong> فردی که خودرو ندارد یا کمتر مصرف می‌کند، مازاد سهمیه خود را در بازار به مصرف‌کننده پرمصرف‌تر می‌فروشد.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-rose-200/80 shadow-sm space-y-2.5">
+          <h3 class="text-xs font-extrabold text-rose-700">۳ داده کلان کشوری مورد نیاز برای اجرا</h3>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            اجرای واقعی این طرح فراتر از توان یک برنامه‌نویس مستقل است و به داده‌های حاکمیتی زیر نیاز دارد:
+          </p>
+          <div class="space-y-2 text-xs">
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+              <strong class="text-slate-800 block">۱. تراز واقعی تولید و ظرفیت عرضه</strong>
+              <span class="text-[11px] text-slate-500">تعیین سقف کل سهمیه قابل تخصیص در کشور بدون ایجاد کسری.</span>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+              <strong class="text-slate-800 block">۲. داده‌های دقیق جمعیت، خانوار و الگوی مصرف</strong>
+              <span class="text-[11px] text-slate-500">محاسبه سهمیه سرانه (بنزین) و تفکیک از سهمیه خانوار/کنتوری (آب، برق، گاز).</span>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+              <strong class="text-slate-800 block">۳. نرخ مرجع منطقه‌ای و کشش قیمتی</strong>
+              <span class="text-[11px] text-slate-500">تنظیم کف و سقف قیمتی و پیش‌بینی اثر تورمی بر حمل‌ونقل عمومی و کالاها.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Toast Feedback -->
+    <div id="toast" class="hidden absolute bottom-20 left-4 right-4 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-lg text-center z-20"></div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bg-white border-t border-slate-200 px-4 py-2.5 grid grid-cols-3 gap-2">
+      <button id="nav-quota" onclick="switchTab('quota')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900 text-white transition">
+        <span class="text-xs font-bold">سهمیه من</span>
+      </button>
+      <button id="nav-market" onclick="switchTab('market')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 transition">
+        <span class="text-xs font-bold">بازار تبادل</span>
+      </button>
+      <button id="nav-about" onclick="switchTab('about')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 transition">
+        <span class="text-xs font-bold">منطق طرح</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    let walletBalance = 1450000;
+    let activeTab = 'quota';
+    let selectedEnergyKey = 'fuel';
+    let orderSide = 'sell';
+    let expandedCardKey = 'fuel';
+    let toastTimer = null;
+
+    const energies = {
+      fuel: {
+        key: 'fuel',
+        name: 'بنزین',
+        fullTitle: 'سهمیه بنزین',
+        unit: 'لیتر',
+        total: 60,
+        used: 15,
+        locked: 0,
+        lastPrice: 42500,
+        refPrice: 100000,
+        change: '+۴.۲٪',
+        isPositive: true,
+        low: 39000,
+        high: 44000,
+        points: '0,32 20,28 40,30 60,18 80,21 100,8',
+        buys: [
+          { price: 42000, qty: 30 },
+          { price: 41500, qty: 85 },
+          { price: 40000, qty: 120 }
+        ],
+        sells: [
+          { price: 43000, qty: 25 },
+          { price: 44000, qty: 60 },
+          { price: 45500, qty: 40 }
+        ]
+      },
+      electricity: {
+        key: 'electricity',
+        name: 'برق',
+        fullTitle: 'سهمیه برق خانگی',
+        unit: 'کیلووات',
+        total: 300,
+        used: 190,
+        locked: 0,
+        lastPrice: 3200,
+        refPrice: 6500,
+        change: '+۱.۸٪',
+        isPositive: true,
+        low: 2900,
+        high: 3400,
+        points: '0,30 20,25 40,26 60,20 80,15 100,12',
+        buys: [
+          { price: 3150, qty: 150 },
+          { price: 3100, qty: 240 },
+          { price: 3000, qty: 400 }
+        ],
+        sells: [
+          { price: 3250, qty: 110 },
+          { price: 3350, qty: 180 },
+          { price: 3500, qty: 95 }
+        ]
+      },
+      gas: {
+        key: 'gas',
+        name: 'گاز',
+        fullTitle: 'سهمیه گاز طبیعی',
+        unit: 'مترمکعب',
+        total: 250,
+        used: 170,
+        locked: 0,
+        lastPrice: 2800,
+        refPrice: 6000,
+        change: '-۱.۱٪',
+        isPositive: false,
+        low: 2700,
+        high: 3000,
+        points: '0,12 20,16 40,15 60,22 80,25 100,28',
+        buys: [
+          { price: 2750, qty: 200 },
+          { price: 2700, qty: 310 },
+          { price: 2600, qty: 500 }
+        ],
+        sells: [
+          { price: 2850, qty: 140 },
+          { price: 2950, qty: 220 },
+          { price: 3100, qty: 160 }
+        ]
+      },
+      water: {
+        key: 'water',
+        name: 'آب',
+        fullTitle: 'سهمیه آب شرب',
+        unit: 'مترمکعب',
+        total: 20,
+        used: 12,
+        locked: 0,
+        lastPrice: 18000,
+        refPrice: 35000,
+        change: '+۲.۵٪',
+        isPositive: true,
+        low: 17000,
+        high: 19000,
+        points: '0,28 20,26 40,22 60,24 80,14 100,10',
+        buys: [
+          { price: 17800, qty: 14 },
+          { price: 17500, qty: 22 },
+          { price: 17000, qty: 35 }
+        ],
+        sells: [
+          { price: 18300, qty: 10 },
+          { price: 18800, qty: 18 },
+          { price: 19500, qty: 12 }
+        ]
+      }
+    };
+
+    let myOrders = [];
+    let myTrades = [];
+
+    function formatNum(n) {
+      return Math.round(Number(n)).toLocaleString('fa-IR');
+    }
+
+    function getRemaining(item) {
+      return Math.max(0, item.total - item.used - item.locked);
+    }
+
+    function updateWalletUI() {
+      document.getElementById('wallet-balance').innerHTML =
+        `${formatNum(walletBalance)} <small class="font-normal text-[10px]">تومان</small>`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function renderQuotaCards() {
+      const container = document.getElementById('quota-cards');
+      container.innerHTML = '';
+
+      let totalSurplus = 0;
+
+      Object.values(energies).forEach(item => {
+        const remaining = getRemaining(item);
+        const pct = item.total > 0 ? Math.round((remaining / item.total) * 100) : 0;
+        const estValue = remaining * item.lastPrice;
+        totalSurplus += estValue;
+        const isExpanded = expandedCardKey === item.key;
+
+        const card = document.createElement('div');
+        card.className = 'bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm cursor-pointer transition hover:border-slate-300';
+        card.onclick = () => {
+          expandedCardKey = expandedCardKey === item.key ? null : item.key;
+          renderQuotaCards();
+        };
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">${item.fullTitle}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                قابل فروش: <strong class="text-slate-800">${formatNum(remaining)} ${item.unit}</strong> از ${formatNum(item.total)}
+                ${item.locked > 0 ? `<span class="text-amber-600">(${formatNum(item.locked)} در صف)</span>` : ''}
+              </p>
+            </div>
+            <div class="text-left">
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl">~ ${formatNum(estValue)} ت</span>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-3">
+            <div class="h-full bg-slate-800 rounded-full transition-all" style="width: ${pct}%"></div>
+          </div>
+          ${isExpanded ? `
+            <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs text-slate-500">نرخ بازار سهمیه: <strong>${formatNum(item.lastPrice)} ت</strong></span>
+              <button onclick="event.stopPropagation(); switchTab('market', '${item.key}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                معامله در بازار
+              </button>
+            </div>
+          ` : ''}
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById('total-surplus-value').innerHTML =
+        `${formatNum(totalSurplus)} <span class="text-xs font-medium text-slate-500">تومان</span>`;
+    }
+
+    function renderMarket() {
+      const item = energies[selectedEnergyKey];
+      const remaining = getRemaining(item);
+
+      // Pills
+      const pills = document.getElementById('market-pills');
+      pills.innerHTML = '';
+      Object.values(energies).forEach(e => {
+        const btn = document.createElement('button');
+        const active = e.key === selectedEnergyKey;
+        btn.className = active
+          ? 'py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-sm transition'
+          : 'py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+        btn.textContent = e.name;
+        btn.onclick = () => {
+          selectedEnergyKey = e.key;
+          renderMarket();
+        };
+        pills.appendChild(btn);
+      });
+
+      // Header Info
+      document.getElementById('market-title').textContent = item.fullTitle;
+      document.getElementById('market-unit-badge').textContent = 'هر ' + item.unit;
+      document.getElementById('market-last-price').textContent = formatNum(item.lastPrice);
+      document.getElementById('market-ref-price').textContent = `${formatNum(item.refPrice)} تومان`;
+
+      const changeEl = document.getElementById('market-change');
+      changeEl.textContent = item.change;
+      changeEl.className = item.isPositive
+        ? 'text-xs font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-600'
+        : 'text-xs font-bold px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600';
+
+      document.getElementById('sparkline-line').setAttribute('points', item.points);
+      document.getElementById('sparkline-line').setAttribute('stroke', item.isPositive ? '#10b981' : '#f43f5e');
+
+      document.getElementById('market-low').textContent = formatNum(item.low);
+      document.getElementById('market-high').textContent = formatNum(item.high);
+      document.getElementById('market-user-avail').textContent = `${formatNum(remaining)} ${item.unit}`;
+
+      // Order Book (top 3 levels)
+      const buyList = document.getElementById('buy-orders-list');
+      buyList.innerHTML = '';
+      item.buys.slice(0, 3).forEach(b => {
+        const row = document.createElement('button');
+        row.className = 'w-full flex justify-between items-center px-2 py-1.5 rounded-lg bg-emerald-50/40 hover:bg-emerald-100/70 transition text-xs';
+        row.onclick = () => {
+          document.getElementById('input-price').value = b.price;
+          updateOrderTotal();
+        };
+        row.innerHTML = `
+          <span class="text-slate-600">${formatNum(b.qty)}</span>
+          <span class="font-bold text-emerald-700">${formatNum(b.price)}</span>
+        `;
+        buyList.appendChild(row);
+      });
+
+      const sellList = document.getElementById('sell-orders-list');
+      sellList.innerHTML = '';
+      item.sells.slice(0, 3).forEach(s => {
+        const row = document.createElement('button');
+        row.className = 'w-full flex justify-between items-center px-2 py-1.5 rounded-lg bg-rose-50/40 hover:bg-rose-100/70 transition text-xs';
+        row.onclick = () => {
+          document.getElementById('input-price').value = s.price;
+          updateOrderTotal();
+        };
+        row.innerHTML = `
+          <span class="font-bold text-rose-700">${formatNum(s.price)}</span>
+          <span class="text-slate-600">${formatNum(s.qty)}</span>
+        `;
+        sellList.appendChild(row);
+      });
+
+      // Form defaults
+      document.getElementById('label-amount').textContent = `مقدار (${item.unit})`;
+      document.getElementById('input-price').value = item.lastPrice;
+      document.getElementById('input-amount').value = Math.min(10, remaining) || 5;
+      updateOrderTotal();
+      renderMyOrders();
+      renderMyTrades();
+    }
+
+    function setOrderSide(side) {
+      orderSide = side;
+      const sellBtn = document.getElementById('btn-side-sell');
+      const buyBtn = document.getElementById('btn-side-buy');
+      const submitBtn = document.getElementById('submit-order-btn');
+
+      if (side === 'sell') {
+        sellBtn.className = 'py-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition';
+        buyBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
+        submitBtn.className = 'w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition';
+        submitBtn.textContent = 'ثبت سفارش فروش در تابلو';
+      } else {
+        buyBtn.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
+        sellBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
+        submitBtn.className = 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition';
+        submitBtn.textContent = 'ثبت سفارش خرید در تابلو';
+      }
+    }
+
+    function setQuickAmount(ratio) {
+      const item = energies[selectedEnergyKey];
+      const price = Math.max(1, Number(document.getElementById('input-price').value) || item.lastPrice);
+      let maxQty = 0;
+
+      if (orderSide === 'sell') {
+        maxQty = getRemaining(item);
+      } else {
+        maxQty = Math.floor(walletBalance / price);
+      }
+
+      const qty = Math.max(1, Math.floor(maxQty * ratio));
+      document.getElementById('input-amount').value = maxQty > 0 ? qty : 0;
+      updateOrderTotal();
+    }
+
+    function updateOrderTotal() {
+      const price = Math.max(0, Number(document.getElementById('input-price').value) || 0);
+      const amount = Math.max(0, Number(document.getElementById('input-amount').value) || 0);
+      document.getElementById('order-total-text').textContent = `${formatNum(price * amount)} تومان`;
+    }
+
+    function submitOrder() {
+      const item = energies[selectedEnergyKey];
+      const remaining = getRemaining(item);
+      const price = Math.floor(Number(document.getElementById('input-price').value));
+      const amount = Math.floor(Number(document.getElementById('input-amount').value));
+
+      if (!price || price <= 0 || !amount || amount <= 0) {
+        showToast('لطفاً قیمت و مقدار معتبر وارد کنید');
+        return;
+      }
+
+      let leftAmount = amount;
+      let executedQty = 0;
+      let executedValue = 0;
+
+      if (orderSide === 'sell') {
+        if (amount > remaining) {
+          showToast(`موجودی قابل فروش ${item.name} شما کافی نیست`);
+          return;
+        }
+
+        // Match against existing buy orders (highest price first)
+        item.buys.sort((a, b) => b.price - a.price);
+        while (leftAmount > 0 && item.buys.length > 0 && item.buys[0].price >= price) {
+          const bestBuy = item.buys[0];
+          const fill = Math.min(leftAmount, bestBuy.qty);
+          executedQty += fill;
+          executedValue += fill * bestBuy.price;
+          leftAmount -= fill;
+          bestBuy.qty -= fill;
+          item.lastPrice = bestBuy.price;
+          if (bestBuy.qty <= 0) item.buys.shift();
+        }
+
+        if (executedQty > 0) {
+          item.used += executedQty;
+          walletBalance += executedValue;
+          myTrades.unshift({
+            energyName: item.name,
+            unit: item.unit,
+            side: 'sell',
+            qty: executedQty,
+            total: executedValue
+          });
+        }
+
+        if (leftAmount > 0) {
+          item.locked += leftAmount;
+          item.sells.push({ price, qty: leftAmount, isMine: true });
+          item.sells.sort((a, b) => a.price - b.price);
+          myOrders.unshift({
+            id: Date.now(),
+            energyKey: item.key,
+            energyName: item.name,
+            unit: item.unit,
+            side: 'sell',
+            price,
+            amount: leftAmount
+          });
+        }
+      } else {
+        const maxCost = price * amount;
+        if (maxCost > walletBalance) {
+          showToast('موجودی کیف پول برای ثبت سفارش خرید کافی نیست');
+          return;
+        }
+
+        // Match against existing sell orders (lowest price first)
+        item.sells.sort((a, b) => a.price - b.price);
+        while (leftAmount > 0 && item.sells.length > 0 && item.sells[0].price <= price) {
+          const bestSell = item.sells[0];
+          const fill = Math.min(leftAmount, bestSell.qty);
+          executedQty += fill;
+          executedValue += fill * bestSell.price;
+          leftAmount -= fill;
+          bestSell.qty -= fill;
+          item.lastPrice = bestSell.price;
+          if (bestSell.qty <= 0) item.sells.shift();
+        }
+
+        if (executedQty > 0) {
+          item.total += executedQty;
+          walletBalance -= executedValue;
+          myTrades.unshift({
+            energyName: item.name,
+            unit: item.unit,
+            side: 'buy',
+            qty: executedQty,
+            total: executedValue
+          });
+        }
+
+        if (leftAmount > 0) {
+          walletBalance -= leftAmount * price;
+          item.buys.push({ price, qty: leftAmount, isMine: true });
+          item.buys.sort((a, b) => b.price - a.price);
+          myOrders.unshift({
+            id: Date.now(),
+            energyKey: item.key,
+            energyName: item.name,
+            unit: item.unit,
+            side: 'buy',
+            price,
+            amount: leftAmount
+          });
+        }
+      }
+
+      updateWalletUI();
+      renderQuotaCards();
+      renderMarket();
+
+      if (executedQty > 0 && leftAmount === 0) {
+        showToast(`معامله ${formatNum(executedQty)} ${item.unit} ${item.name} با موفقیت انجام شد`);
+      } else if (executedQty > 0 && leftAmount > 0) {
+        showToast(`${formatNum(executedQty)} ${item.unit} معامله شد و مابقی در صف قرار گرفت`);
+      } else {
+        showToast(orderSide === 'sell' ? 'سفارش فروش در تابلوی بازار ثبت شد' : 'سفارش خرید در تابلوی بازار ثبت شد');
+      }
+    }
+
+    function cancelOrder(orderId) {
+      const idx = myOrders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+
+      const ord = myOrders[idx];
+      const item = energies[ord.energyKey];
+
+      if (ord.side === 'sell') {
+        item.locked = Math.max(0, item.locked - ord.amount);
+        const bookIdx = item.sells.findIndex(s => s.isMine && s.price === ord.price && s.qty === ord.amount);
+        if (bookIdx !== -1) item.sells.splice(bookIdx, 1);
+      } else {
+        walletBalance += ord.price * ord.amount;
+        const bookIdx = item.buys.findIndex(b => b.isMine && b.price === ord.price && b.qty === ord.amount);
+        if (bookIdx !== -1) item.buys.splice(bookIdx, 1);
+      }
+
+      myOrders.splice(idx, 1);
+      updateWalletUI();
+      renderQuotaCards();
+      renderMarket();
+      showToast('سفارش لغو شد و موجودی بازگشت');
+    }
+
+    function renderMyOrders() {
+      const wrapper = document.getElementById('my-orders-wrapper');
+      const list = document.getElementById('my-orders-list');
+
+      if (myOrders.length === 0) {
+        wrapper.classList.add('hidden');
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      list.innerHTML = '';
+      myOrders.forEach(ord => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl text-xs';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${ord.side === 'sell' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+              ${ord.side === 'sell' ? 'فروش' : 'خرید'}
+            </span>
+            <span class="font-bold text-slate-800">${formatNum(ord.amount)} ${ord.unit} ${ord.energyName}</span>
+            <span class="text-slate-500 text-[11px]">(${formatNum(ord.price)} ت)</span>
+          </div>
+          <button onclick="cancelOrder(${ord.id})" class="text-rose-600 hover:text-rose-800 font-bold text-[11px] px-2 py-1 rounded-lg hover:bg-rose-50 transition">
+            لغو
+          </button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function renderMyTrades() {
+      const wrapper = document.getElementById('my-trades-wrapper');
+      const list = document.getElementById('my-trades-list');
+
+      if (myTrades.length === 0) {
+        wrapper.classList.add('hidden');
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      list.innerHTML = '';
+      myTrades.slice(0, 4).forEach(tr => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-emerald-50/40 px-3 py-2 rounded-xl text-xs';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${tr.side === 'sell' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+              ${tr.side === 'sell' ? 'فروخته شد' : 'خریده شد'}
+            </span>
+            <span class="font-bold text-slate-800">${formatNum(tr.qty)} ${tr.unit} ${tr.energyName}</span>
+          </div>
+          <span class="text-slate-700 font-bold">${formatNum(tr.total)} ت</span>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function switchTab(tab, energyKey = null) {
+      activeTab = tab;
+      if (energyKey) {
+        selectedEnergyKey = energyKey;
+      }
+
+      const tabs = ['quota', 'market', 'about'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          nav.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900 text-white transition';
+        } else {
+          sec.classList.add('hidden');
+          nav.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:bg-slate-100 transition';
+        }
+      });
+
+      if (tab === 'quota') renderQuotaCards();
+      if (tab === 'market') renderMarket();
+    }
+
+    // Init
+    renderQuotaCards();
+  </script>
+</body>
+</html>
